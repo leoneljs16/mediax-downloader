@@ -32,6 +32,7 @@ android.ndk_api = 24
 android.archs = arm64-v8a
 android.accept_sdk_license = True
 android.enable_androidx = True
+android.skip_update = True
 android.private_storage = True
 android.allow_backup = False
 android.copy_libs = 1
