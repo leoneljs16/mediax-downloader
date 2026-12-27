@@ -1,0 +1,88 @@
+name: Tests et APK Android
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests Python (Linux headless)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Installer les dépendances système et Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1 libglib2.0-0 libgles2 libegl1 libsdl2-2.0-0 \
+            xclip xsel
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Lancer les tests (analyse, base, stockage, téléchargements, UI)
+        env:
+          SDL_VIDEODRIVER: offscreen
+          KIVY_NO_ARGS: "1"
+        run: python -m unittest discover -s tests -v
+
+  build-apk:
+    name: Construire l'APK debug
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Installer les outils de compilation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential git zip unzip openjdk-17-jdk autoconf libtool \
+            pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake \
+            libffi-dev libssl-dev automake
+          python -m pip install --upgrade pip
+          pip install buildozer==1.6.0 cython==0.29.36
+
+      - name: Mettre en cache Buildozer et python-for-android
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.buildozer
+            .buildozer
+          key: ${{ runner.os }}-buildozer-${{ hashFiles('buildozer.spec') }}
+          restore-keys: |
+            ${{ runner.os }}-buildozer-
+
+      - name: Construire avec Buildozer
+        env:
+          ANDROID_ACCEPT_SDK_LICENSE: "1"
+        run: yes | buildozer -v android debug
+
+      - name: Publier l'APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mediax-downloader-debug-apk
+          path: bin/*.apk
+          if-no-files-found: error
+          retention-days: 14

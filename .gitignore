@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+*.log
+.venv/
+.buildozer/
+bin/
+.screens/
+.debug*
+*.apk
+*.aab
+*.idsig
+.kivy/
+mediax.db
