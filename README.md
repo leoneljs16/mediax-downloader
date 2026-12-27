@@ -54,16 +54,17 @@ Un test manuel contrôlé a aussi été réalisé avec un vrai téléchargement 
 
 ### État de vérification
 
-- 63 tests automatisés passent sur ordinateur (`unittest discover`, interface headless incluse).
+- 63 tests automatisés passent sur ordinateur (`unittest discover`, interface headless incluse) et dans GitHub Actions.
 - Téléchargement réel contrôlé validé (voir ci-dessus).
-- La compilation APK locale n'a pas pu être terminée dans l'environnement de développement utilisé : le réseau y était trop lent ou bloqué pour les sources externes de python-for-android (FreeType sur Savannah inaccessible, archives GitHub à quelques dizaines de Ko/s). Aucun APK n'a donc été produit localement ; le workflow GitHub Actions est fourni pour effectuer cette compilation sur un runner CI, mais il n'a pas été exécuté ici.
-- Les chemins Android spécifiques (MediaStore, intents, permissions) restent à valider sur un appareil ou un émulateur réel.
+- L'APK debug a été compilé par GitHub Actions (workflow « Tests et APK Android », run [52101533145](https://github.com/leoneljs16/mediax-downloader/actions/runs/52101533145)) et publié comme artefact `mediax-downloader-debug-apk` : `mediaxdownloader-1.0.0-arm64-v8a-debug.apk`, 31 407 059 octets, SHA-256 `a4af45669607391700e6f2fb935aeda34cca086635deb335384246bc639f4343`, signature debug v2 vérifiée.
+- La compilation locale reste non validée dans cet environnement (réseau trop lent ou bloqué pour les sources externes de python-for-android) ; le workflow CI est la voie recommandée.
+- Les chemins Android spécifiques (MediaStore, intents, permissions) restent à valider sur un appareil ou un émulateur réel : l'APK a été vérifié statiquement (manifeste, permissions, ABI `arm64-v8a`, signature) mais pas exécuté.
 
 ## Construire l'APK Android
 
 ### Avec GitHub Actions
 
-Le workflow `.github/workflows/build.yml` lance les tests puis construit un APK debug (`arm64-v8a`, API 34, minSdk 24) et le publie comme artefact `mediax-downloader-debug-apk`. Il se déclenche sur `push` vers `main`/`master`, sur pull request et manuellement (`workflow_dispatch`).
+Le workflow `.github/workflows/build.yml` lance les tests puis construit un APK debug (`arm64-v8a`, API 34, minSdk 24) et le publie comme artefact `mediax-downloader-debug-apk` dans l'onglet Actions. Il se déclenche sur `push` vers `main`/`master`, sur pull request et manuellement (`workflow_dispatch`). Le workflow préinstalle le SDK Android avec les build-tools stables `34.0.0` et `libltdl-dev` pour éviter les versions preview et les erreurs Autotools.
 
 ### En local avec Buildozer
 
