@@ -40,7 +40,6 @@ android.permissions = INTERNET,ACCESS_NETWORK_STATE,READ_EXTERNAL_STORAGE,WRITE_
 android.logcat_filters = *:S python:D
 
 # Pas de service en arrière-plan : les téléchargements s'arrêtent avec l'app.
-services =
 
 # Le projet n'utilise ni recette Python externe, ni code C/Java personnalisé.
 p4a.branch = master
